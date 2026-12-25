@@ -43,6 +43,7 @@ async function findClientID() {
     } catch {}
 }
 
+const qualityOrder = ["hq", "sq", "lq"];
 const findBestForPreset = (transcodings, preset) => {
     let inferior;
     for (const entry of transcodings) {
@@ -55,6 +56,11 @@ const findBestForPreset = (transcodings, preset) => {
         if (entry?.preset?.startsWith(`${preset}_`)) {
             if (protocol === 'progressive') {
                 return entry;
+            }
+
+            // skip if we're trying to override the higher quality audio
+            if (inferior && qualityOrder.indexOf(entry?.quality) > qualityOrder.indexOf(inferior.quality)) {
+                continue;
             }
 
             inferior = entry;
@@ -108,7 +114,7 @@ export default async function(obj) {
         return { error: "content.paid" };
     }
 
-    if (!json.media?.transcodings || !json.media?.transcodings.length === 0) {
+    if (!json.media?.transcodings?.length) {
         return { error: "fetch.empty" };
     }
 
@@ -123,8 +129,26 @@ export default async function(obj) {
         bestAudio = "mp3"
     }
 
-    if (!selectedStream) {
+    const hlsMedia = findBestForPreset(json.media.transcodings, "aac");
+
+    // fallback to hls media
+    if (!selectedStream && hlsMedia) {
+        selectedStream = hlsMedia;
+        bestAudio = "m4a";
+    }
+
+    const emptyStreamError = () => {
+        const hasAnyDRMTranscodings = json.media.transcodings
+            .some(transcoding => transcoding?.format?.protocol?.includes("encrypted"));
+        if (hasAnyDRMTranscodings) {
+            return { error: "soundcloud.maybe_drm" };
+        }
+
         return { error: "fetch.empty" };
+    }
+
+    if (!selectedStream) {
+        return emptyStreamError();
     }
 
     const fileUrl = new URL(selectedStream.url);
@@ -135,7 +159,9 @@ export default async function(obj) {
                      .then(async r => new URL((await r.json()).url))
                      .catch(() => {});
 
-    if (!file) return { error: "fetch.empty" };
+    if (!file) {
+        return emptyStreamError();
+    }
 
     const artist = json.user?.username?.trim();
     const fileMetadata = {
@@ -149,9 +175,11 @@ export default async function(obj) {
         copyright: json.license?.trim(),
     }
 
+    const artworkUrl = json.artwork_url ?? json.user?.avatar_url;
+
     let cover;
-    if (json.artwork_url) {
-        const coverUrl = json.artwork_url.replace(/-large/, "-t1080x1080");
+    if (artworkUrl) {
+        const coverUrl = artworkUrl.replace(/-large/, "-t1080x1080");
         const testCover = await fetch(coverUrl)
             .then(r => r.status === 200)
             .catch(() => {});
