@@ -52,7 +52,9 @@
     {
         "name": "story",
         "url": "https://www.pinterest.com/pin/gadget-cool-products-amazon-product-technology-kitchen-gadgets--1084663891475263837/",
-        "params": {},
+        "params": {
+            "alwaysProxy": true
+        },
         "expected": {
             "code": 200,
             "status": "tunnel"
