@@ -6,7 +6,7 @@
     "exports": "./src/cobalt.js",
     "type": "module",
     "engines": {
-        "node": ">=18.17"
+        "node": ">=24"
     },
     "scripts": {
         "start": "node src/cobalt",
@@ -34,7 +34,7 @@
         "ffmpeg-static": "^5.3.0",
         "hls-parser": "^0.16.0",
         "ipaddr.js": "2.3.0",
-        "isolated-vm": "^6.0.2",
+        "isolated-vm": "^7.0.3",
         "mime": "^4.1.0",
         "nanoid": "^5.1.6",
         "set-cookie-parser": "2.7.2",
