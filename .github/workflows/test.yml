@@ -39,4 +39,6 @@ jobs:
         with:
           node-version: 'lts/*'
       - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run --prefix api test:unit
       - run: .github/test.sh api

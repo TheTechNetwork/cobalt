@@ -116,8 +116,10 @@ export const services = {
     },
     snapchat: {
         patterns: [
+            "@:username",
             ":shortLink",
             "spotlight/:spotlightId",
+            "@:username/spotlight/:spotlightId",
             "add/:username/:storyId",
             "u/:username/:storyId",
             "add/:username",

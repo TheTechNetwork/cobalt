@@ -3,7 +3,35 @@ import { genericUserAgent } from "../../config.js";
 import { createStream } from "../../stream/manage.js";
 
 const NEXT_DATA_REGEX = /<script id="__NEXT_DATA__" type="application\/json">({.+})<\/script><\/body><\/html>$/;
-const NEXT_PUSH_REGEX = /self\.__next_f\.push\(\[\d,(.+?)\]\)/g;
+const NEXT_FLIGHT_REGEX = /self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g;
+
+// spotlight pages keep the video data in next.js flight chunks. the same page
+// also lists recommended videos, so only the object of the requested id counts.
+export function findSpotlightURL(html, id) {
+    let flight = "";
+    for (const [, chunk] of html.matchAll(NEXT_FLIGHT_REGEX)) {
+        try {
+            flight += JSON.parse(chunk);
+        } catch {}
+    }
+
+    const marker = `"rawSnapId":${JSON.stringify(id)}`;
+    const start = flight.indexOf(marker);
+    if (start === -1) return;
+
+    // stop at the next video, so that a snap without a url
+    // can't pick up the url of its neighbor
+    const bodyStart = start + marker.length;
+    const nextVideo = flight.indexOf('"rawSnapId":', bodyStart);
+    const body = flight.slice(bodyStart, nextVideo === -1 ? undefined : nextVideo);
+
+    try {
+        const url = JSON.parse(body.match(/"videoUrl":("(?:[^"\\]|\\.)*")/)?.[1]);
+        if (new URL(url).hostname.endsWith(".sc-cdn.net")) {
+            return url;
+        }
+    } catch {}
+}
 
 async function getSpotlight(id) {
     const html = await fetch(`https://www.snapchat.com/spotlight/${id}`, {
@@ -13,26 +41,8 @@ async function getSpotlight(id) {
         return { error: "fetch.fail" };
     }
 
-    let data;
-    for (const match of html.matchAll(NEXT_PUSH_REGEX)) {
-        try {
-            const [, rawFlightData] = match;
-            if (!rawFlightData.includes("\"videoUrl\\\"")) continue;
-            // parsing this is a bit tricky, but it always seems to start with 5: and then an actual array w/ data
-            const dataMarker = rawFlightData.indexOf(":");
-            if (dataMarker == -1) continue;
-
-            const flightData = JSON.parse(JSON.parse("\"" + rawFlightData.slice(dataMarker + 1)));
-            if (flightData[0] != "$") continue; // $ = REACT_ELEMENT_TYPE
-            // [3] are the props AFAIK
-            data = flightData[3]?.children?.[0]?.[3];
-        } catch {}
-    }
-
-    if (!data) return;
-    const videoURL = data?.video?.videoUrl;
-
-    if (videoURL && new URL(videoURL).hostname.endsWith(".sc-cdn.net")) {
+    const videoURL = findSpotlightURL(html, id);
+    if (videoURL) {
         return {
             urls: videoURL,
             filename: `snapchat_${id}.mp4`,
@@ -77,7 +87,13 @@ async function getStory(username, storyId, alwaysProxy) {
             }
         }
 
-        const defaultStory = data?.props?.pageProps?.curatedHighlights?.[0];
+        // not every profile has saved highlights,
+        // so fall back to the story that is public right now
+        const defaultStory = [
+            data?.props?.pageProps?.curatedHighlights?.[0],
+            data?.props?.pageProps?.story,
+        ].find(story => story?.snapList?.length);
+
         if (defaultStory) {
             return {
                 picker: defaultStory.snapList.map(snap => {
@@ -93,10 +109,11 @@ async function getStory(username, storyId, alwaysProxy) {
                     });
 
                     let thumbProxy;
-                    if (snapType === "video") thumbProxy = createStream({
+                    const previewUrl = snap.snapUrls.mediaPreviewUrl?.value;
+                    if (snapType === "video" && previewUrl) thumbProxy = createStream({
                         service: "snapchat",
                         type: "proxy",
-                        url: snap.snapUrls.mediaPreviewUrl.value,
+                        url: previewUrl,
                     });
 
                     if (alwaysProxy) snapUrl = proxy;
