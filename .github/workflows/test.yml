@@ -1,8 +1,14 @@
 name: Run tests
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check-lockfile:
@@ -39,4 +45,6 @@ jobs:
         with:
           node-version: 'lts/*'
       - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run --prefix api test:unit
       - run: .github/test.sh api

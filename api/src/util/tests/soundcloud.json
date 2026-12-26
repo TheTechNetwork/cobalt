@@ -67,8 +67,17 @@
         }
     },
     {
-        "name": "on.soundcloud link, different stream type",
-        "url": "https://on.soundcloud.com/AG4c",
+        "name": "on.soundcloud link (mobile share)",
+        "url": "https://on.soundcloud.com/bbr6ZmvgByHM84oOk7",
+        "params": {},
+        "expected": {
+            "code": 200,
+            "status": "tunnel"
+        }
+    },
+    {
+        "name": "only aac streams",
+        "url": "https://soundcloud.com/forss/flickermood",
         "params": {},
         "expected": {
             "code": 200,

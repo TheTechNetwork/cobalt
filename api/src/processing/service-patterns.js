@@ -49,7 +49,8 @@ export const testers = {
         pattern.yappyId?.length === 32,
 
     "snapchat": pattern =>
-        (pattern.username?.length <= 32 && (!pattern.storyId || pattern.storyId?.length <= 255)) ||
+        (pattern.username?.length <= 32 && (!pattern.storyId || pattern.storyId?.length <= 255)
+            && (!pattern.highlightId || pattern.highlightId?.length <= 64)) ||
         pattern.spotlightId?.length <= 255 ||
         pattern.shortLink?.length <= 16,
 

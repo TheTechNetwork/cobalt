@@ -9,8 +9,17 @@
         }
     },
     {
-        "name": "story",
-        "url": "https://www.snapchat.com/add/cantonfair23",
+        "name": "profile",
+        "url": "https://www.snapchat.com/@nasa",
+        "params": {},
+        "expected": {
+            "code": 200,
+            "status": "picker"
+        }
+    },
+    {
+        "name": "highlight",
+        "url": "https://www.snapchat.com/@nasa/highlight/ddf02468-ae16-4fc6-b1bc-bde7e1e22218",
         "params": {},
         "expected": {
             "code": 200,
