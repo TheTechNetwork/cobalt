@@ -2,7 +2,7 @@ import { resolveRedirectingURL } from "../url.js";
 import { genericUserAgent } from "../../config.js";
 import { createStream } from "../../stream/manage.js";
 
-const NEXT_DATA_REGEX = /<script id="__NEXT_DATA__" type="application\/json">({.+})<\/script><\/body><\/html>$/;
+const NEXT_DATA_REGEX = /<script id="__NEXT_DATA__" type="application\/json">({.+?})<\/script>/;
 const NEXT_FLIGHT_REGEX = /self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g;
 
 // spotlight pages keep the video data in next.js flight chunks. the same page
@@ -87,16 +87,18 @@ async function getStory(username, storyId, alwaysProxy) {
             }
         }
 
-        // not every profile has saved highlights,
-        // so fall back to the story that is public right now
+        // not every profile has saved highlights, so fall back to the story
+        // that is public right now. some listed snaps come without any media.
         const defaultStory = [
-            data?.props?.pageProps?.curatedHighlights?.[0],
+            ...(data?.props?.pageProps?.curatedHighlights || []),
             data?.props?.pageProps?.story,
-        ].find(story => story?.snapList?.length);
+        ]
+        .map(story => story?.snapList?.filter(snap => snap.snapUrls?.mediaUrl))
+        .find(snaps => snaps?.length);
 
         if (defaultStory) {
             return {
-                picker: defaultStory.snapList.map(snap => {
+                picker: defaultStory.map(snap => {
                     const snapType = snap.snapMediaType === 0 ? "photo" : "video";
                     const snapExt = snapType === "video" ? "mp4" : "jpg";
                     let snapUrl = snap.snapUrls.mediaUrl;

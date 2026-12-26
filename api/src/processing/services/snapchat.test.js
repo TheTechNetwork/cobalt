@@ -69,6 +69,13 @@ test("profile: without highlights, uses the current public story", async () => {
     assert.equal(r.picker.length, 2);
 });
 
+test("profile: skips snaps and highlights that have no media", async () => {
+    const empty = snap("empty", { mediaUrl: "" });
+    const html = profile({ curatedHighlights: [{ snapList: [empty] }, { snapList: [empty, snap("full")] }] });
+    const r = await withPage(html, () => snapchat({ username: "a" }));
+    assert.deepEqual(r.picker.map(p => p.url), ["https://cf-st.sc-cdn.net/d/full.jpg"]);
+});
+
 test("profile: nothing public is an error", async () => {
     const r = await withPage(profile({ curatedHighlights: [] }), () => snapchat({ username: "a" }));
     assert.deepEqual(r, { error: "fetch.fail" });
@@ -78,5 +85,7 @@ test("links: snapchat's current profile and spotlight urls are supported", () =>
     assert.deepEqual(extract("https://www.snapchat.com/@some.user/spotlight/abc_DEF-1").patternMatch,
         { username: "some.user", spotlightId: "abc_DEF-1" });
     assert.deepEqual(extract("https://www.snapchat.com/@some.user").patternMatch, { username: "some.user" });
+    assert.deepEqual(extract("https://www.snapchat.com/@some.user/storyid").patternMatch,
+        { username: "some.user", storyId: "storyid" });
     assert.deepEqual(extract("https://t.snapchat.com/abcd1234").patternMatch, { shortLink: "abcd1234" });
 });

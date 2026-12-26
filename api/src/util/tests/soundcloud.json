@@ -67,7 +67,7 @@
         }
     },
     {
-        "name": "on.soundcloud link",
+        "name": "on.soundcloud link (mobile share)",
         "url": "https://on.soundcloud.com/bbr6ZmvgByHM84oOk7",
         "params": {},
         "expected": {
