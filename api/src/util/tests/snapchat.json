@@ -9,7 +9,7 @@
         }
     },
     {
-        "name": "story",
+        "name": "profile",
         "url": "https://www.snapchat.com/@nasa",
         "params": {},
         "expected": {

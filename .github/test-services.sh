@@ -10,6 +10,8 @@ selected=""
 if [ -n "${BASE_SHA:-}" ]; then
     while read -r file; do
         case "$file" in
+            # docs and unit tests don't change what a service returns
+            api/*.md|*.test.js) ;;
             api/src/processing/services/*|api/src/util/tests/*)
                 name=$(basename "$file")
                 name=${name%%.*}
@@ -20,7 +22,6 @@ if [ -n "${BASE_SHA:-}" ]; then
                 fi
                 selected+="$name"$'\n'
                 ;;
-            api/*.md|*.test.js) ;;
             api/*|packages/*|pnpm-lock.yaml|.github/*test-services*)
                 selected=$all
                 break
