@@ -1,0 +1,23 @@
+{
+    "name": "cobalt-worker",
+    "description": "cobalt's api and web app in one Cloudflare Worker",
+    "private": true,
+    "type": "module",
+    "packageManager": "pnpm@9.6.0",
+    "license": "AGPL-3.0",
+    "scripts": {
+        "build:web": "pnpm --dir .. install --frozen-lockfile && pnpm --dir ../web build",
+        "build:worker": "node build.mjs",
+        "build": "pnpm build:web && pnpm build:worker",
+        "dev": "pnpm build:worker && wrangler dev",
+        "deploy": "wrangler deploy",
+        "test": "pnpm build:worker && node --test test/*.test.mjs"
+    },
+    "dependencies": {
+        "jose": "^6.3.1"
+    },
+    "devDependencies": {
+        "esbuild": "^0.28.0",
+        "wrangler": "^4.177.0"
+    }
+}
