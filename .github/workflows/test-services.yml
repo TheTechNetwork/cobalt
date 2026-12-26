@@ -1,43 +1,39 @@
 name: Run service tests
 
+# these tests download from the real sites, so they only run when a pull
+# request changes the api, and only for the services it can affect
 on:
+  workflow_dispatch:
   pull_request:
-  push:
     paths:
       - api/**
       - packages/**
+      - pnpm-lock.yaml
+      - .github/workflows/test-services.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  check-services:
+  test-services:
     name: test service functionality
     runs-on: ubuntu-latest
-    outputs:
-      services: ${{ steps.checkServices.outputs.service_list }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: 'lts/*'
-      - uses: pnpm/action-setup@v4
-      - id: checkServices
-        run: pnpm i --frozen-lockfile && echo "service_list=$(node api/src/util/test get-services)" >> "$GITHUB_OUTPUT"
-
-  test-services:
-    needs: check-services
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        service: ${{ fromJson(needs.check-services.outputs.services) }}
-    name: "test service: ${{ matrix.service }}"
-    steps:
-      - uses: actions/checkout@v4
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 'lts/*'
       - uses: pnpm/action-setup@v4
       - run: pnpm i --frozen-lockfile
-      - run: node api/src/util/test run-tests-for ${{ matrix.service }}
+      - run: .github/test-services.sh
         env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HTTP_PROXY: ${{ secrets.API_EXTERNAL_PROXY }}
           TEST_IGNORE_SERVICES: ${{ vars.TEST_IGNORE_SERVICES }}
