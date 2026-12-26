@@ -2,7 +2,7 @@ import { resolveRedirectingURL } from "../url.js";
 import { genericUserAgent } from "../../config.js";
 import { createStream } from "../../stream/manage.js";
 
-const NEXT_DATA_REGEX = /<script id="__NEXT_DATA__" type="application\/json">({.+?})<\/script>/;
+const NEXT_DATA_REGEX = /<script id="__NEXT_DATA__"[^>]*>({.+?})<\/script>/;
 const NEXT_FLIGHT_REGEX = /self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g;
 
 // spotlight pages keep the video data in next.js flight chunks. the same page
@@ -128,6 +128,9 @@ async function getStory(username, storyId, alwaysProxy) {
                 })
             }
         }
+
+        // the profile was read, it just has nothing public on it
+        return { error: "fetch.empty" };
     }
 }
 

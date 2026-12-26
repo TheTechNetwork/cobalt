@@ -78,6 +78,11 @@ test("profile: skips snaps and highlights that have no media", async () => {
 
 test("profile: nothing public is an error", async () => {
     const r = await withPage(profile({ curatedHighlights: [] }), () => snapchat({ username: "a" }));
+    assert.deepEqual(r, { error: "fetch.empty" });
+});
+
+test("profile: page without profile data is a different error", async () => {
+    const r = await withPage("<html></html>", () => snapchat({ username: "a" }));
     assert.deepEqual(r, { error: "fetch.fail" });
 });
 
