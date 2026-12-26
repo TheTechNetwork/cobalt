@@ -1,0 +1,48 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "cobalt",
+    "main": "dist/index.js",
+    "compatibility_date": "2026-12-20",
+    "compatibility_flags": ["nodejs_compat"],
+    "workers_dev": true,
+    "preview_urls": false,
+
+    "assets": {
+        "directory": "../web/build",
+        "binding": "ASSETS",
+        "not_found_handling": "404-page",
+        // the rest of the site is served without running the Worker, for free
+        "run_worker_first": ["/", "/session", "/tunnel"]
+    },
+
+    "vars": {
+        // (LINKS + DOWNLOADS) x cpu_ms, for 31 days, is 4.65 million cpu ms if
+        // every single request got stuck. the $5 plan includes 30 million, but
+        // for all Workers of the account together
+        "LINKS_PER_DAY": "50",
+        "DOWNLOADS_PER_DAY": "100"
+    },
+    "limits": { "cpu_ms": 1000 },
+
+    // per person (ip address) and minute
+    "ratelimits": [
+        { "name": "LINK_RATE", "namespace_id": "26121", "simple": { "limit": 20, "period": 60 } },
+        { "name": "DOWNLOAD_RATE", "namespace_id": "26122", "simple": { "limit": 60, "period": 60 } }
+    ],
+
+    "durable_objects": {
+        "bindings": [{ "name": "BUDGET", "class_name": "Budget" }]
+    },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Budget"] }],
+
+    "upload_source_maps": true,
+    "observability": {
+        "enabled": true,
+        // download links carry their details in the query
+        "redact_query_string": true,
+        // only what the code logs itself, so a flood of requests isn't a flood of logs
+        "logs": { "enabled": true, "invocation_logs": false },
+        "traces": { "enabled": true, "head_sampling_rate": 0.05 },
+        "issues": { "enabled": true }
+    }
+}
