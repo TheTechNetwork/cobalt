@@ -16,10 +16,11 @@
     },
 
     "vars": {
-        // LINKS x cpu_ms + DOWNLOADS x cpu_ms, for 31 days, is 28 of the 30
-        // million cpu ms in the $5 plan, if every single request got stuck
-        "LINKS_PER_DAY": "300",
-        "DOWNLOADS_PER_DAY": "600"
+        // (LINKS + DOWNLOADS) x cpu_ms, for 31 days, is 4.65 million cpu ms if
+        // every single request got stuck. the $5 plan includes 30 million, but
+        // for all Workers of the account together
+        "LINKS_PER_DAY": "50",
+        "DOWNLOADS_PER_DAY": "100"
     },
     "limits": { "cpu_ms": 1000 },
 

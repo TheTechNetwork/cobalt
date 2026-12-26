@@ -46,9 +46,11 @@ some sites may also refuse Cloudflare's addresses, which only shows once it's de
    for sites that only answer when signed in.
 
 ## limits
-the Worker is built to stay inside what the $5 Workers plan includes, even if something goes wrong:
+the $5 Workers plan includes 30 million ms of cpu time a month, shared by all Workers of the account.
+this one can use at most 4.65 million of them, even if every request got stuck. check that the others
+leave that much before raising the limits:
 
-- 300 links and 600 downloads a day (`LINKS_PER_DAY` and `DOWNLOADS_PER_DAY`), counted in a Durable Object.
+- 50 links and 100 downloads a day (`LINKS_PER_DAY` and `DOWNLOADS_PER_DAY`), counted in a Durable Object.
   if the counting fails, the Worker refuses the work. a video with separate audio is two downloads.
 - 1 second of cpu time per request. waiting and streaming don't count, so long downloads are fine.
 - 20 links and 60 downloads a minute per ip address.
