@@ -9,7 +9,7 @@ env.apiURL = "http://x/";
 
 const withPage = async (html, fn) => {
     const original = globalThis.fetch;
-    globalThis.fetch = async () => ({ text: async () => html });
+    globalThis.fetch = async () => ({ ok: true, text: async () => html });
     try {
         return await fn();
     } finally {
@@ -48,42 +48,40 @@ test("spotlight: other hosts and malformed urls are rejected", () => {
     assert.equal(findSpotlightURL(flight(video("wanted", "not a url")), "wanted"), undefined);
 });
 
-const snap = (id, extra = {}) => ({
-    snapId: { value: id },
-    snapMediaType: 0,
-    snapUrls: { mediaUrl: `https://cf-st.sc-cdn.net/d/${id}.jpg`, ...extra },
-    timestampInSec: { value: "1700000000" },
-});
-const profile = pageProps =>
-    `<html><body><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps } })}</script></body></html>`;
+const snap = (id, extra = {}) => ({ kind: "video", id, src: `https://cf-st.sc-cdn.net/d/${id}.1322?mo=a%3D&uc=94`, ...extra });
+const story = (title, ...items) => JSON.stringify({ sequence: { items, endedPolicy: "advance", startIndex: 0 }, title });
+const src = id => snap(id).src;
 
-test("profile: saved highlights come first", async () => {
-    const html = profile({ curatedHighlights: [{ snapList: [snap("saved")] }], story: { snapList: [snap("live")] } });
+test("profile: lists the snaps of the first story", async () => {
+    const html = flight("5:[" + story('a "[title', snap("one"), snap("two")) + ",", story("b", snap("three")) + "]");
     const r = await withPage(html, () => snapchat({ username: "a" }));
-    assert.deepEqual(r.picker.map(p => p.url), ["https://cf-st.sc-cdn.net/d/saved.jpg"]);
+    assert.deepEqual(r.picker.map(p => [p.type, p.url]), [["video", src("one")], ["video", src("two")]]);
 });
 
-test("profile: without highlights, uses the current public story", async () => {
-    const html = profile({ curatedHighlights: [], story: { snapList: [snap("live"), snap("two")] } });
+test("profile: photos and videos keep their type", async () => {
+    const html = flight(story("a", snap("one", { kind: "image" }), snap("two", { posterSrc: src("poster") })));
     const r = await withPage(html, () => snapchat({ username: "a" }));
-    assert.equal(r.picker.length, 2);
+    assert.deepEqual(r.picker.map(p => p.type), ["photo", "video"]);
 });
 
-test("profile: skips snaps and highlights that have no media", async () => {
-    const empty = snap("empty", { mediaUrl: "" });
-    const html = profile({ curatedHighlights: [{ snapList: [empty] }, { snapList: [empty, snap("full")] }] });
+test("profile: skips snaps and stories that have no usable media", async () => {
+    const html = flight(
+        story("a", snap("x", { src: "" })),
+        story("b", snap("y", { src: "https://example.com/a.mp4" }), "$22:1:props", snap("full"))
+    );
     const r = await withPage(html, () => snapchat({ username: "a" }));
-    assert.deepEqual(r.picker.map(p => p.url), ["https://cf-st.sc-cdn.net/d/full.jpg"]);
+    assert.deepEqual(r.picker.map(p => p.url), [src("full")]);
+});
+
+test("story: returns the one snap that was asked for", async () => {
+    const html = flight(story("a", snap("one"), snap("two")));
+    const r = await withPage(html, () => snapchat({ username: "a", storyId: "two" }));
+    assert.equal(r.urls, src("two"));
 });
 
 test("profile: nothing public is an error", async () => {
-    const r = await withPage(profile({ curatedHighlights: [] }), () => snapchat({ username: "a" }));
+    const r = await withPage(flight("5:[]"), () => snapchat({ username: "a" }));
     assert.deepEqual(r, { error: "fetch.empty" });
-});
-
-test("profile: page without profile data is a different error", async () => {
-    const r = await withPage("<html></html>", () => snapchat({ username: "a" }));
-    assert.deepEqual(r, { error: "fetch.fail" });
 });
 
 test("links: snapchat's current profile and spotlight urls are supported", () => {
@@ -92,5 +90,7 @@ test("links: snapchat's current profile and spotlight urls are supported", () =>
     assert.deepEqual(extract("https://www.snapchat.com/@some.user").patternMatch, { username: "some.user" });
     assert.deepEqual(extract("https://www.snapchat.com/@some.user/storyid").patternMatch,
         { username: "some.user", storyId: "storyid" });
+    assert.deepEqual(extract("https://www.snapchat.com/@some.user/highlight/ddf0-1").patternMatch,
+        { username: "some.user", highlightId: "ddf0-1" });
     assert.deepEqual(extract("https://t.snapchat.com/abcd1234").patternMatch, { shortLink: "abcd1234" });
 });

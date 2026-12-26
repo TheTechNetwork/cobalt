@@ -118,6 +118,7 @@ export const services = {
         patterns: [
             "@:username",
             "@:username/:storyId",
+            "@:username/highlight/:highlightId",
             ":shortLink",
             "spotlight/:spotlightId",
             "@:username/spotlight/:spotlightId",
