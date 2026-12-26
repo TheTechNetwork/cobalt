@@ -1,7 +1,16 @@
 {
-    "name": "cobalt",
-    "packageManager": "pnpm@9.6.0",
-    "engines": {
-        "pnpm": ">=9"
+  "name": "cobalt",
+  "packageManager": "pnpm@9.6.0",
+  "engines": {
+    "pnpm": ">=9"
+  },
+  "pnpm": {
+    "overrides": {
+      "color-convert": "npm:@unabandoned/color-convert@^3.3.0",
+      "readable-stream": "npm:@unabandoned/readable-stream@^4.9.0",
+      "send": "npm:@unabandoned/send@^2.1.0",
+      "serve-static": "npm:@unabandoned/serve-static@^4.0.0",
+      "string_decoder": "npm:@unabandoned/string_decoder@^1.4.4"
     }
+  }
 }
