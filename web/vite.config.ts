@@ -201,15 +201,14 @@ export default defineConfig({
         sourcemap: true,
         // csp doesn't allow fonts from data: urls
         assetsInlineLimit: (path) => /\.woff2?$/.test(path) ? false : undefined,
-        rollupOptions: {
+        rolldownOptions: {
             output: {
-                manualChunks: (id) => {
-                    if (id.includes('/web/i18n') && id.endsWith('.json')) {
-                        const lang = id.split('/web/i18n/')?.[1].split('/')?.[0];
-                        if (lang) {
-                            return `i18n_${lang}`;
-                        }
-                    }
+                codeSplitting: {
+                    groups: [{
+                        // one file per language
+                        test: /\/web\/i18n\/[^/]+\/.+\.json$/,
+                        name: (id) => `i18n_${id.split('/web/i18n/')[1].split('/')[0]}`,
+                    }]
                 }
             }
         }
