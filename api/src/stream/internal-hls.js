@@ -1,6 +1,6 @@
 import HLS from "hls-parser";
 import { createInternalStream } from "./manage.js";
-import { request } from "undici";
+import { request } from "../misc/request.js";
 
 function getURL(url) {
     try {
@@ -132,10 +132,12 @@ export async function handleHlsPlaylist(streamInfo, req, res) {
 }
 
 async function getSegmentSize(url, config) {
-    const segmentResponse = await request(url, {
-        ...config,
-        throwOnError: true
-    });
+    const segmentResponse = await request(url, config);
+
+    if (segmentResponse.statusCode >= 400) {
+        segmentResponse.body.dump();
+        throw `segment responded with ${segmentResponse.statusCode}`;
+    }
 
     if (segmentResponse.headers['content-length']) {
         segmentResponse.body.dump();

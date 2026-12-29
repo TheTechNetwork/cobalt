@@ -1,4 +1,4 @@
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 
 const defaultNavPage = (page: "settings" | "about") => {
     if (browser && window.innerWidth <= 750) {

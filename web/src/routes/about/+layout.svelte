@@ -6,11 +6,11 @@
     import PageNavTab from "$components/subnav/PageNavTab.svelte";
     import PageNavSection from "$components/subnav/PageNavSection.svelte";
 
-    import IconLock from "@tabler/icons-svelte/IconLock.svelte";
-    import IconComet from "@tabler/icons-svelte/IconComet.svelte";
-    import IconChecklist from "@tabler/icons-svelte/IconChecklist.svelte";
-    import IconUsersGroup from "@tabler/icons-svelte/IconUsersGroup.svelte";
-    import IconHeartHandshake from "@tabler/icons-svelte/IconHeartHandshake.svelte";
+    import IconLock from "@tabler/icons-svelte/icons/lock";
+    import IconComet from "@tabler/icons-svelte/icons/comet";
+    import IconChecklist from "@tabler/icons-svelte/icons/checklist";
+    import IconUsersGroup from "@tabler/icons-svelte/icons/users-group";
+    import IconHeartHandshake from "@tabler/icons-svelte/icons/heart-handshake";
 </script>
 
 <PageNav
@@ -20,7 +20,7 @@
     contentPadding
     wideContent
 >
-    <svelte:fragment slot="navigation">
+    {#snippet navigation()}
         <PageNavSection>
             <PageNavTab
                 path="/about/general"
@@ -56,7 +56,9 @@
                 iconColor="magenta"
             />
         </PageNavSection>
-    </svelte:fragment>
+    {/snippet}
 
-    <slot slot="content"></slot>
+    {#snippet content()}
+        <slot></slot>
+    {/snippet}
 </PageNav>

@@ -1,4 +1,4 @@
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
@@ -6,7 +6,9 @@ FROM base AS build
 WORKDIR /app
 COPY . /app
 
-RUN corepack enable
+# node images don't come with corepack since node 25,
+# so get the pnpm version from package.json
+RUN npm install --global "$(node -p "require('./package.json').packageManager")"
 RUN apk add --no-cache python3 alpine-sdk
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \

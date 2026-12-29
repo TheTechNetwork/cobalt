@@ -1,4 +1,4 @@
-import * as _env from "$env/static/public";
+import * as _env from "$app/env/public";
 
 const getEnv = (_key: string) => {
     const env = _env as Record<string, string | undefined>;

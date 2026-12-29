@@ -1,35 +1,53 @@
 <script lang="ts">
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import { goto } from "$app/navigation";
-    import { browser } from "$app/environment";
     import { defaultNavPage } from "$lib/subnav";
 
     import { t } from "$lib/i18n/translations";
 
-    import IconArrowLeft from "@tabler/icons-svelte/IconArrowLeft.svelte";
+    import IconArrowLeft from "@tabler/icons-svelte/icons/arrow-left";
 
-    export let pageName: "settings" | "about";
-    export let homeNavPath: string;
-    export let homeTitle: string;
-    export let pageSubtitle = "";
-    export let contentPadding = false;
-    export let wideContent = false;
+    import type { Snippet } from "svelte";
 
-    let screenWidth: number;
+    type Props = {
+        pageName: "settings" | "about";
+        homeNavPath: string;
+        homeTitle: string;
+        pageSubtitle?: string;
+        contentPadding?: boolean;
+        wideContent?: boolean;
+        navigation?: Snippet;
+        content?: Snippet;
+    };
 
-    $: currentPageTitle = $page.url.pathname.split("/").pop();
-    $: stringPageTitle =
+    const {
+        pageName,
+        homeNavPath,
+        homeTitle,
+        pageSubtitle = "",
+        contentPadding = false,
+        wideContent = false,
+        navigation,
+        content,
+    }: Props = $props();
+
+    let screenWidth: number | undefined = $state();
+
+    const currentPageTitle = $derived(page.url.pathname.split("/").pop());
+    const stringPageTitle = $derived(
         currentPageTitle !== pageName
             ? ` / ${$t(`${pageName}.page.${currentPageTitle}`)}`
-            : "";
+            : ""
+    );
 
-    $: isMobile = screenWidth <= 750;
-    $: isHome = $page.url.pathname === homeNavPath;
-    $: {
-        if (browser && !isMobile && isHome) {
-            goto(defaultNavPage(pageName), { replaceState: true });
+    const isMobile = $derived(screenWidth !== undefined && screenWidth <= 750);
+    const isHome = $derived(page.url.pathname === homeNavPath);
+
+    $effect(() => {
+        if (screenWidth !== undefined && !isMobile && isHome) {
+            goto(defaultNavPage(pageName), { replace: true });
         }
-    }
+    });
 </script>
 
 <svelte:head>
@@ -89,7 +107,7 @@
             class="subnav-navigation"
             class:visible-mobile={isMobile && isHome}
         >
-            <slot name="navigation"></slot>
+            {@render navigation?.()}
             {#if isMobile && isHome && pageSubtitle}
                 <div
                     class="subtext subnav-subtitle center"
@@ -110,7 +128,7 @@
             tabindex="-1"
             data-first-focus
         >
-            <slot name="content"></slot>
+            {@render content?.()}
         </main>
     {/if}
 </div>

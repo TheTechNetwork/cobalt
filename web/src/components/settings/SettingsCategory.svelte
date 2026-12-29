@@ -1,27 +1,35 @@
 <script lang="ts">
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import SectionHeading from "$components/misc/SectionHeading.svelte";
 
-    export let title: string;
-    export let sectionId: string;
+    import type { Snippet } from "svelte";
 
-    export let disabled = false;
-    export let beta = false;
+    type Props = {
+        title: string;
+        sectionId: string;
+        disabled?: boolean;
+        beta?: boolean;
+        children?: Snippet;
+    };
 
-    let focus = false;
-    let copied = false;
+    const {
+        title,
+        sectionId,
+        disabled = false,
+        beta = false,
+        children,
+    }: Props = $props();
 
-    $: hash = $page.url.hash.replace("#", "");
+    const hash = $derived(page.url.hash.replace("#", ""));
 
-    $: if (hash === sectionId) {
-        focus = true;
-    }
+    let focus = $state(false);
 
-    $: if (copied) {
-        setTimeout(() => {
-            copied = false;
-        }, 1500);
-    }
+    // stays highlighted after the hash changes
+    $effect.pre(() => {
+        if (hash === sectionId) {
+            focus = true;
+        }
+    });
 </script>
 
 <section
@@ -32,7 +40,7 @@
     aria-hidden={disabled}
 >
     <SectionHeading {title} {sectionId} {beta} />
-    <slot></slot>
+    {@render children?.()}
 </section>
 
 <style>

@@ -3,7 +3,7 @@
     "description": "cobalt's api and web app in one Cloudflare Worker",
     "private": true,
     "type": "module",
-    "packageManager": "pnpm@9.6.0",
+    "packageManager": "pnpm@12.31.0",
     "license": "AGPL-3.0",
     "scripts": {
         "build:web": "pnpm --dir .. install --frozen-lockfile && pnpm --dir ../web build",
@@ -17,7 +17,7 @@
         "jose": "^6.3.1"
     },
     "devDependencies": {
-        "esbuild": "^0.28.0",
+        "esbuild": "^0.28.2",
         "wrangler": "^4.177.0"
     }
 }

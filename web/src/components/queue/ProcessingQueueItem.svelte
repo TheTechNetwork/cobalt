@@ -14,17 +14,17 @@
 
     import ProgressBar from "$components/queue/ProgressBar.svelte";
 
-    import IconX from "@tabler/icons-svelte/IconX.svelte";
-    import IconCheck from "@tabler/icons-svelte/IconCheck.svelte";
-    import IconReload from "@tabler/icons-svelte/IconReload.svelte";
-    import IconLoader2 from "@tabler/icons-svelte/IconLoader2.svelte";
-    import IconDownload from "@tabler/icons-svelte/IconDownload.svelte";
-    import IconExclamationCircle from "@tabler/icons-svelte/IconExclamationCircle.svelte";
+    import IconX from "@tabler/icons-svelte/icons/x";
+    import IconCheck from "@tabler/icons-svelte/icons/check";
+    import IconReload from "@tabler/icons-svelte/icons/reload";
+    import IconLoader2 from "@tabler/icons-svelte/icons/loader-2";
+    import IconDownload from "@tabler/icons-svelte/icons/download";
+    import IconExclamationCircle from "@tabler/icons-svelte/icons/exclamation-circle";
 
-    import IconFile from "@tabler/icons-svelte/IconFile.svelte";
-    import IconMovie from "@tabler/icons-svelte/IconMovie.svelte";
-    import IconMusic from "@tabler/icons-svelte/IconMusic.svelte";
-    import IconPhoto from "@tabler/icons-svelte/IconPhoto.svelte";
+    import IconFile from "@tabler/icons-svelte/icons/file";
+    import IconMovie from "@tabler/icons-svelte/icons/movie";
+    import IconMusic from "@tabler/icons-svelte/icons/music";
+    import IconPhoto from "@tabler/icons-svelte/icons/photo";
 
     const itemIcons = {
         file: IconFile,

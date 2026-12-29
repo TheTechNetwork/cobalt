@@ -1,14 +1,18 @@
 <script lang="ts">
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
 
-    import IconChevronRight from "@tabler/icons-svelte/IconChevronRight.svelte";
+    import IconChevronRight from "@tabler/icons-svelte/icons/chevron-right";
 
-    export let path: string;
-    export let title: string;
-    export let icon: ConstructorOfATypedSvelteComponent;
-    export let iconColor: "gray" | "blue" | "green" | "magenta" | "purple" | "orange" = "gray";
+    type Props = {
+        path: string;
+        title: string;
+        icon: ConstructorOfATypedSvelteComponent;
+        iconColor?: "gray" | "blue" | "green" | "magenta" | "purple" | "orange";
+    };
 
-    $: isActive = $page.url.pathname === path;
+    const { path, title, icon: Icon, iconColor = "gray" }: Props = $props();
+
+    const isActive = $derived(page.url.pathname === path);
 </script>
 
 <a
@@ -19,7 +23,7 @@
 >
     <div class="subnav-tab-left" style="--icon-color: var(--{iconColor})">
         <div class="tab-icon">
-            <svelte:component this={icon} />
+            <Icon />
         </div>
         <div class="subnav-tab-text">
             {title}

@@ -7,9 +7,8 @@
     import "@fontsource/ibm-plex-mono/500.css";
 
     import { onMount } from "svelte";
-    import { page } from "$app/stores";
-    import { updated } from "$app/stores";
-    import { browser } from "$app/environment";
+    import { page, updated } from "$app/state";
+    import { browser } from "$app/env";
     import { afterNavigate } from "$app/navigation";
 
     import "$lib/polyfills";
@@ -46,7 +45,7 @@
             document.querySelector("[data-first-focus]");
         to_focus?.focus();
 
-        if ($page.url.pathname === "/") {
+        if (page.url.pathname === "/") {
             await getServerInfo();
         }
     });
@@ -63,7 +62,7 @@
     {#if env.HOST}
         <meta
             property="og:url"
-            content="https://{env.HOST}{$page.url.pathname}"
+            content="https://{env.HOST}{page.url.pathname}"
         />
     {/if}
 
@@ -113,12 +112,12 @@
         {/if}
         <DialogHolder />
         <Sidebar />
-        {#if $updated}
+        {#if updated.current}
             <UpdateNotification />
         {/if}
         <ProcessingQueue />
         <div id="content">
-            {#if ($turnstileEnabled && $page.url.pathname === "/") || $turnstileCreated}
+            {#if ($turnstileEnabled && page.url.pathname === "/") || $turnstileCreated}
                 <Turnstile />
             {/if}
             <slot></slot>

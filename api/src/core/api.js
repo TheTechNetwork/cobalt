@@ -236,7 +236,7 @@ export const runAPI = async (express, app, __dirname, isPrimary = true) => {
     app.post('/', async (req, res) => {
         const request = req.body;
 
-        if (!request.url) {
+        if (!request?.url) {
             return fail(res, "error.api.link.missing");
         }
 
@@ -325,7 +325,7 @@ export const runAPI = async (express, app, __dirname, isPrimary = true) => {
         res.status(404).end();
     })
 
-    app.get('/*', (req, res) => {
+    app.get('/*path', (req, res) => {
         res.redirect('/');
     })
 
@@ -339,7 +339,7 @@ export const runAPI = async (express, app, __dirname, isPrimary = true) => {
 
     env.subscribe(['externalProxy', 'httpProxyValues'], () => {
         // TODO: remove env.externalProxy in a future version
-        const options = {};
+        const options = { allowH2: false };
         if (env.externalProxy) {
             options.httpProxy = env.externalProxy;
         }

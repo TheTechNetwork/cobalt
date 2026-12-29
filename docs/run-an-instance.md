@@ -36,7 +36,7 @@ it's highly recommended to use a reverse proxy (such as nginx) if you want your 
 
 ## run cobalt api outside of docker (useful for local development)
 requirements:
-- node.js >= 18
+- node.js >= 24
 - git
 - pnpm
 

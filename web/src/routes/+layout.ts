@@ -1,7 +1,7 @@
 export const prerender = true;
 export const ssr = true;
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 import { get } from 'svelte/store';
 import type { Load } from '@sveltejs/kit';

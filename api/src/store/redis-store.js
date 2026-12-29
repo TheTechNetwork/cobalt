@@ -1,10 +1,13 @@
-import { commandOptions, createClient } from "redis";
+import { createClient, RESP_TYPES } from "redis";
 import { env } from "../config.js";
 import { Store } from "./base-store.js";
 
 export default class RedisStore extends Store {
     #client = createClient({
         url: env.redisURL,
+    });
+    #bufferClient = this.#client.withTypeMapping({
+        [RESP_TYPES.BLOB_STRING]: Buffer
     });
     #connected;
 
@@ -20,17 +23,14 @@ export default class RedisStore extends Store {
     async _has(key) {
         await this.#connected;
 
-        return this.#client.hExists(key);
+        return await this.#client.exists(this.#keyOf(key)) === 1;
     }
 
     async _get(key) {
         await this.#connected;
 
         const valueType = await this.#client.get(this.#keyOf(key) + '_t');
-        const value = await this.#client.get(
-            commandOptions({ returnBuffers: true }),
-            this.#keyOf(key)
-        );
+        const value = await this.#bufferClient.get(this.#keyOf(key));
 
         if (!value) {
             return null;

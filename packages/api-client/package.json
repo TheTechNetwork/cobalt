@@ -8,8 +8,8 @@
     "author": "imput <meow@imput.net>",
     "license": "MIT",
     "devDependencies": {
-        "prettier": "3.7.4",
-        "tsup": "^8.5.1",
-        "typescript": "^5.9.3"
+        "prettier": "3.10.3",
+        "tsup": "^9.0.0",
+        "typescript": "^7.1.2"
     }
 }

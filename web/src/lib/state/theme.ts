@@ -1,5 +1,5 @@
 import { readable, derived, type Readable } from 'svelte/store';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 import settings from '$lib/state/settings';
 import { themeOptions } from '$lib/types/settings';

@@ -1,6 +1,6 @@
 import { readable } from "svelte/store";
 import type { Optional } from "./types/generic";
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 
 type VersionResponse = {
     commit: string;

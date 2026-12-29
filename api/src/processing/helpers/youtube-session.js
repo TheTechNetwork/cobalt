@@ -4,7 +4,7 @@ import { Agent } from "undici";
 import { env } from "../../config.js";
 import { Green, Yellow } from "../../misc/console-text.js";
 
-const defaultAgent = new Agent();
+const defaultAgent = new Agent({ allowH2: false });
 
 let session;
 

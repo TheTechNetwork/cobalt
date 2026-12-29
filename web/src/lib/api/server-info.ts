@@ -1,4 +1,4 @@
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 
 import { get } from "svelte/store";
 import { currentApiURL } from "$lib/api/api-url";
