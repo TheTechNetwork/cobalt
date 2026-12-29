@@ -1,4 +1,4 @@
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 
 if (browser && 'AbortSignal' in window && !window.AbortSignal.timeout) {
     window.AbortSignal.timeout = (milliseconds: number) => {

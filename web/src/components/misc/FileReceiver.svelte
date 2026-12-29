@@ -2,8 +2,8 @@
     import { t } from "$lib/i18n/translations";
 
     import Meowbalt from "$components/misc/Meowbalt.svelte";
-    import IconFileImport from "@tabler/icons-svelte/IconFileImport.svelte";
-    import IconUpload from "@tabler/icons-svelte/IconUpload.svelte";
+    import IconFileImport from "@tabler/icons-svelte/icons/file-import";
+    import IconUpload from "@tabler/icons-svelte/icons/upload";
 
     type Props = {
         files: FileList | undefined;

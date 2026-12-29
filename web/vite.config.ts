@@ -1,9 +1,13 @@
+import "dotenv/config";
 import mime from "mime";
+import adapter from "@sveltejs/adapter-static";
 import basicSSL from "@vitejs/plugin-basic-ssl";
 
 import { glob } from "glob";
+import { mdsvex } from "mdsvex";
 import { sveltekit } from "@sveltejs/kit/vite";
-import { createSitemap } from "svelte-sitemap/src/index";
+import { createSitemap } from "svelte-sitemap";
+import { sveltePreprocess } from "svelte-preprocess";
 import { defineConfig, searchForWorkspaceRoot, type PluginOption } from "vite";
 
 import { join, basename } from "node:path";
@@ -11,7 +15,7 @@ import { createReadStream } from "node:fs";
 import { cp, readdir, mkdir } from "node:fs/promises";
 
 const exposeLibAV: PluginOption = (() => {
-    const IMPUT_MODULE_DIR = join(__dirname, 'node_modules/@imput');
+    const IMPUT_MODULE_DIR = join(import.meta.dirname, 'node_modules/@imput');
     return {
         name: "vite-libav.js",
         configureServer(server) {
@@ -69,10 +73,12 @@ const generateSitemap: PluginOption = {
             return;
         }
 
-        await createSitemap(`https://${process.env.WEB_HOST}`, {
+        await createSitemap({
+            domain: `https://${process.env.WEB_HOST}`,
             changeFreq: 'monthly',
             outDir: '.svelte-kit/output/prerendered/pages',
-            resetTime: true
+            resetTime: true,
+            attribution: false
         });
     }
 }
@@ -88,17 +94,113 @@ const checkDefaultApiEnv = (): PluginOption => ({
     },
 });
 
+// sveltekit's types only know about hosts with a dot in them
+const anyHost = "*" as "*.*";
+const plausibleHost = process.env.WEB_PLAUSIBLE_HOST as `${string}.${string}` | undefined;
+
 export default defineConfig({
     plugins: [
         checkDefaultApiEnv(),
         basicSSL(),
-        sveltekit(),
+        sveltekit({
+            // Consult https://kit.svelte.dev/docs/integrations#preprocessors
+            // for more information about preprocessors
+            extensions: [".svelte", ".md"],
+            preprocess: [
+                {
+                    name: "strip-announcer",
+                    markup: ({ content: code }) => {
+                        code = code.replace(
+                            /<div\s+id="svelte-announcer"\s[\s\S]*?<\/div>/,
+                            '{null}'
+                        );
+
+                        return { code }
+                    }
+                },
+                sveltePreprocess(),
+                mdsvex({
+                    extensions: ['.md'],
+                    layout: {
+                        about: join(
+                            import.meta.dirname,
+                            '/src/components/misc/AboutPageWrapper.svelte'
+                        ),
+                        changelogs: join(
+                            import.meta.dirname,
+                            '/src/components/changelog/ChangelogEntryWrapper.svelte'
+                        )
+                    }
+                })
+            ],
+            adapter: adapter({
+                // default options are shown. On some platforms
+                // these options are set automatically — see below
+                pages: 'build',
+                assets: 'build',
+                fallback: '404.html',
+                precompress: false,
+                strict: true
+            }),
+            csp: {
+                mode: "hash",
+                directives: {
+                    "connect-src": [anyHost],
+                    "default-src": ["none"],
+
+                    "font-src": ["self"],
+                    "style-src": ["self", "unsafe-inline"],
+                    "img-src": [anyHost, "data:"],
+                    "manifest-src": ["self"],
+                    "worker-src": ["self"],
+
+                    "object-src": ["none"],
+                    "frame-src": [
+                        "self",
+                        "challenges.cloudflare.com"
+                    ],
+
+                    "script-src": [
+                        "self",
+                        "wasm-unsafe-eval",
+                        "challenges.cloudflare.com",
+
+                        ...(plausibleHost ? [plausibleHost] : []),
+
+                        // hash of the theme preloader in app.html
+                        "sha256-g67gIjM3G8yMbjbxyc3QUoVsKhdxgcQzCmSKXiZZo6s=",
+                    ],
+
+                    "script-src-attr": [
+                        "unsafe-hashes",
+                        // hash of inline img event call
+                        // see: https://github.com/sveltejs/svelte/issues/14014
+                        "sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I="
+                    ],
+
+                    "frame-ancestors": ["none"]
+                }
+            },
+            version: {
+                pollInterval: 60000
+            },
+            paths: {
+                relative: false
+            },
+            alias: {
+                $lib: 'src/lib',
+                $components: 'src/components',
+                $i18n: 'i18n',
+            }
+        }),
         enableCOEP,
         exposeLibAV,
         generateSitemap
     ],
     build: {
         sourcemap: true,
+        // csp doesn't allow fonts from data: urls
+        assetsInlineLimit: (path) => /\.woff2?$/.test(path) ? false : undefined,
         rollupOptions: {
             output: {
                 manualChunks: (id) => {

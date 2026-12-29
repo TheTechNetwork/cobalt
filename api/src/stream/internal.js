@@ -1,5 +1,5 @@
-import { request } from "undici";
 import { Readable } from "node:stream";
+import { request } from "../misc/request.js";
 import { closeRequest, getHeaders, pipe } from "./shared.js";
 import { handleHlsPlaylist, isHlsResponse, probeInternalHLSTunnel } from "./internal-hls.js";
 

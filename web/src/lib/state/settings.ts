@@ -1,5 +1,5 @@
 import { derived, readable, type Updater } from 'svelte/store';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { merge } from 'ts-deepmerge';
 import type {
     PartialSettings,

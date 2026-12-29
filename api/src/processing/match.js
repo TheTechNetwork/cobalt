@@ -43,7 +43,10 @@ export default async function({ host, patternMatch, params, authType }) {
         }
 
         requestIP = freebind.ip.random(env.freebindCIDR);
-        dispatcher = freebind.dispatcherFromIP(requestIP, { strict: false });
+        dispatcher = freebind.dispatcherFromIP(requestIP, {
+            strict: false,
+            connect: { allowH2: false }
+        });
     }
 
     try {

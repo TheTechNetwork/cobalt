@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { page } from "$app/stores";
-    import { browser } from "$app/environment";
+    import { page } from "$app/state";
+    import { browser } from "$app/env";
 
     import { t } from "$lib/i18n/translations";
     import { getAllChangelogs } from "$lib/changelogs";
@@ -9,8 +9,8 @@
 
     import ChangelogEntry from "$components/changelog/ChangelogEntry.svelte";
 
-    import IconArrowLeft from "@tabler/icons-svelte/IconArrowLeft.svelte";
-    import IconArrowRight from "@tabler/icons-svelte/IconArrowRight.svelte";
+    import IconArrowLeft from "@tabler/icons-svelte/icons/arrow-left";
+    import IconArrowRight from "@tabler/icons-svelte/icons/arrow-right";
 
     const changelogs = getAllChangelogs();
     const versions = Object.keys(changelogs);
@@ -23,7 +23,7 @@
     let wrapper: HTMLDivElement;
 
     {
-        const hash = $page.url.hash.replace("#", "");
+        const hash = page.url.hash.replace("#", "");
         const versionIndex = versions.indexOf(hash);
         if (versionIndex !== -1 && currentIndex !== versionIndex) {
             currentIndex = versionIndex;

@@ -46,7 +46,7 @@
 
     onMount(() => {
         if (!$settings.advanced.debug) {
-            goto(defaultNavPage("settings"), { replaceState: true });
+            goto(defaultNavPage("settings"), { replace: true });
         }
 
         loadStates();

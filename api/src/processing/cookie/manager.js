@@ -2,7 +2,7 @@ import Cookie from './cookie.js';
 
 import { readFile, writeFile } from 'fs/promises';
 import { Red, Green, Yellow } from '../../misc/console-text.js';
-import { parse as parseSetCookie, splitCookiesString } from 'set-cookie-parser';
+import { parseSetCookie } from 'set-cookie-parser';
 import * as cluster from '../../misc/cluster.js';
 import { isCluster } from '../../config.js';
 
@@ -146,7 +146,7 @@ export function updateCookie(cookie, headers) {
     if (!cookie) return;
 
     const parsed = parseSetCookie(
-        splitCookiesString(headers.get('set-cookie')),
+        headers.get('set-cookie') ?? [],
         { decodeValues: false }
     ), values = {}
 

@@ -1,3 +1,5 @@
+import "../misc/install-undici.js";
+
 import path from "node:path";
 
 import { env } from "../config.js";
@@ -71,7 +73,7 @@ const printHeader = (service, padLen) => {
 
 // TODO: remove env.externalProxy in a future version
 setGlobalDispatcher(
-    new EnvHttpProxyAgent({ httpProxy: env.externalProxy || undefined })
+    new EnvHttpProxyAgent({ httpProxy: env.externalProxy || undefined, allowH2: false })
 );
 
 env.streamLifespan = 10000;

@@ -1,24 +1,27 @@
 <script lang="ts">
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
 
     import { t } from "$lib/i18n/translations";
 
-    export let name: string;
-    export let path: string;
-    export let icon: ConstructorOfATypedSvelteComponent;
+    type Props = {
+        name: string;
+        path: string;
+        icon: ConstructorOfATypedSvelteComponent;
+        beta?: boolean;
+    };
 
-    export let beta = false;
+    const { name, path, icon: Icon, beta = false }: Props = $props();
 
     const firstTabPage = ["save", "remux", "settings"];
 
-    let tab: HTMLElement;
+    let tab: HTMLElement | undefined = $state();
 
-    $: currentTab = $page.url.pathname.split("/")[1];
-    $: baseTabPath = path.split("/")[1];
+    const currentTab = $derived(page.url.pathname.split("/")[1]);
+    const baseTabPath = $derived(path.split("/")[1]);
 
-    $: isTabActive = currentTab === baseTabPath;
+    const isTabActive = $derived(currentTab === baseTabPath);
 
-    const showTab = (e: HTMLElement) => {
+    const showTab = (e?: HTMLElement) => {
         if (e) {
             e.scrollIntoView({
                 inline: firstTabPage.includes(name) ? "end" : "start",
@@ -28,9 +31,11 @@
         }
     };
 
-    $: if (isTabActive && tab) {
-        showTab(tab);
-    }
+    $effect(() => {
+        if (isTabActive && tab) {
+            showTab(tab);
+        }
+    });
 </script>
 
 <a
@@ -39,7 +44,7 @@
     class:active={isTabActive}
     href={path}
     bind:this={tab}
-    on:focus={() => showTab(tab)}
+    onfocus={() => showTab(tab)}
     role="tab"
     aria-selected={isTabActive}
 >
@@ -47,7 +52,7 @@
         <div class="beta-sign" aria-label={$t("general.beta")}>β</div>
     {/if}
 
-    <svelte:component this={icon} />
+    <Icon />
     <span class="tab-title">{$t(`tabs.${name}`)}</span>
 </a>
 

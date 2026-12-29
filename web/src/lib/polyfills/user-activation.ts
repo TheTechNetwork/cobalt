@@ -1,4 +1,4 @@
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import type { Writeable } from "$lib/types/generic";
 
 if (browser && !navigator.userActivation) {

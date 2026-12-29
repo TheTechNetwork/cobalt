@@ -2,3 +2,23 @@ packages:
     - "api"
     - "web"
     - "packages/*"
+
+overrides:
+    color-convert: npm:@unabandoned/color-convert@^3.3.0
+    debug: npm:@unabandoned/debug@^5.0.0
+    # dispatchers can't be shared between major versions
+    freebind>undici: ^8.14.1
+    http-errors: npm:@unabandoned/http-errors@^3.0.0
+    mime-types: npm:@unabandoned/mime-types@^4.0.0
+    readable-stream: npm:@unabandoned/readable-stream@^4.9.0
+    send: npm:@unabandoned/send@^2.1.1
+    serve-static: npm:@unabandoned/serve-static@^4.0.0
+    string_decoder: npm:@unabandoned/string_decoder@^1.4.4
+
+# packages that may run a script when they are installed
+allowBuilds:
+    esbuild: true
+    ffmpeg-static: true
+    isolated-vm: true
+    svelte-preprocess: false
+    syscall-napi: true

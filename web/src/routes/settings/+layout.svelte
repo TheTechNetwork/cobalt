@@ -9,19 +9,19 @@
     import PageNavTab from "$components/subnav/PageNavTab.svelte";
     import PageNavSection from "$components/subnav/PageNavSection.svelte";
 
-    import IconLock from "@tabler/icons-svelte/IconLock.svelte";
-    import IconSunHigh from "@tabler/icons-svelte/IconSunHigh.svelte";
-    import IconAccessible from "@tabler/icons-svelte/IconAccessible.svelte";
+    import IconLock from "@tabler/icons-svelte/icons/lock";
+    import IconSunHigh from "@tabler/icons-svelte/icons/sun-high";
+    import IconAccessible from "@tabler/icons-svelte/icons/accessible";
 
-    import IconMovie from "@tabler/icons-svelte/IconMovie.svelte";
-    import IconMusic from "@tabler/icons-svelte/IconMusic.svelte";
-    import IconFileDownload from "@tabler/icons-svelte/IconFileDownload.svelte";
+    import IconMovie from "@tabler/icons-svelte/icons/movie";
+    import IconMusic from "@tabler/icons-svelte/icons/music";
+    import IconFileDownload from "@tabler/icons-svelte/icons/file-download";
 
-    import IconCpu from "@tabler/icons-svelte/IconCpu.svelte";
-    import IconWorld from "@tabler/icons-svelte/IconWorld.svelte";
+    import IconCpu from "@tabler/icons-svelte/icons/cpu";
+    import IconWorld from "@tabler/icons-svelte/icons/world";
 
-    import IconBug from "@tabler/icons-svelte/IconBug.svelte";
-    import IconAdjustmentsStar from "@tabler/icons-svelte/IconAdjustmentsStar.svelte";
+    import IconBug from "@tabler/icons-svelte/icons/bug";
+    import IconAdjustmentsStar from "@tabler/icons-svelte/icons/adjustments-star";
 
     $: versionText = $version
         ? `v${$version.version}-${$version.commit.slice(0, 8)}`
@@ -34,7 +34,7 @@
     homeNavPath="/settings"
     homeTitle={$t("tabs.settings")}
 >
-    <svelte:fragment slot="navigation">
+    {#snippet navigation()}
         <PageNavSection>
             <PageNavTab
                 path="/settings/appearance"
@@ -106,7 +106,9 @@
                 />
             {/if}
         </PageNavSection>
-    </svelte:fragment>
+    {/snippet}
 
-    <slot slot="content"></slot>
+    {#snippet content()}
+        <slot></slot>
+    {/snippet}
 </PageNav>

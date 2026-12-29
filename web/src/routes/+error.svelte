@@ -7,11 +7,11 @@
     onMount(() => {
         if (page.error?.message === "Not Found") {
             if (page.url.pathname.startsWith("/settings")) {
-                goto(defaultNavPage("settings"), { replaceState: true });
+                goto(defaultNavPage("settings"), { replace: true });
             } else if (page.url.pathname.startsWith("/about")) {
-                goto(defaultNavPage("about"), { replaceState: true });
+                goto(defaultNavPage("about"), { replace: true });
             } else {
-                goto("/", { replaceState: true });
+                goto("/", { replace: true });
             }
         }
     });

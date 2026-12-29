@@ -141,7 +141,10 @@ export function createInternalStream(url, obj = {}, isSubtitles) {
 
     let dispatcher = obj.dispatcher;
     if (obj.requestIP) {
-        dispatcher = freebind?.dispatcherFromIP(obj.requestIP, { strict: false })
+        dispatcher = freebind?.dispatcherFromIP(obj.requestIP, {
+            strict: false,
+            connect: { allowH2: false }
+        });
     }
 
     const streamID = nanoid();

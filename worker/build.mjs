@@ -18,6 +18,7 @@ const git = (...args) => {
 // file in cobalt -> file used instead
 const files = new Map([
     [path("../api/src/stream/manage.js"), path("src/links.js")],
+    [path("../api/src/misc/request.js"), path("src/shims/undici.js")],
 ]);
 
 // package -> file used instead

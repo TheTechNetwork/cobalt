@@ -1,10 +1,11 @@
-import { Agent, request } from "undici";
+import { Agent } from "undici";
 import { create as contentDisposition } from "content-disposition-header";
 
+import { request } from "../misc/request.js";
 import { destroyInternalStream } from "./manage.js";
 import { getHeaders, closeRequest, closeResponse, pipe } from "./shared.js";
 
-const defaultAgent = new Agent();
+const defaultAgent = new Agent({ allowH2: false });
 
 export default async function (streamInfo, res) {
     const abortController = new AbortController();
